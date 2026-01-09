@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Lumina Web HMI</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="nav-item" id="nav-1">🏠 Dashboard</div>
+            <div class="nav-item" id="nav-2">📞 Contacts</div>
+            <div class="nav-item" id="nav-3">📍 Navigation</div>
+            <div class="nav-item" id="nav-4">🎵 Media</div>
+        </div>
+
+        <div class="main-display">
+            <h1 id="screen-title">System Ready</h1>
+            <div id="screen-content">Please place hand in gesture zone.</div>
+            
+            <div class="video-container">
+                <img src="{{ url_for('video_feed') }}" width="320">
+                <p>Live Gesture Feed</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        setInterval(async () => {
+            const response = await fetch('/get_data');
+            const data = await response.json();
+            const action = data.action;
+
+            // Highlight Nav Items
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            if(action > 0 && action < 5) {
+                document.getElementById('nav-' + action).classList.add('active');
+            }
+
+            // Update Content
+            const title = document.getElementById('screen-title');
+            const content = document.getElementById('screen-content');
+            
+            if(action === 1) { title.innerText = "Vehicle Dashboard"; content.innerText = "Battery: 92% | Range: 420km"; }
+            if(action === 2) { title.innerText = "Phone Contacts"; content.innerText = "Recent: Mom, Alex, Work"; }
+            if(action === 3) { title.innerText = "Maps & GPS"; content.innerText = "Heading North - ETA 5 mins"; }
+            if(action === 4) { title.innerText = "Music Player"; content.innerText = "Playing: Python Lo-Fi Radio"; }
+        }, 200);
+    </script>
+</body>
+</html>
